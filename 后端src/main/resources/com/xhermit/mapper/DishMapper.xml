@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xhermit.xorder.mapper.DishMapper">
+    <resultMap id="DishMap" type="com.xhermit.xorder.domain.po.DishPO">
+        <id column="dish_id" property="dishId"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="dish_name" property="dishName"/>
+        <result column="category" property="category"/>
+        <result column="price" property="price"/>
+        <result column="stock" property="stock"/>
+        <result column="description" property="description"/>
+        <result column="img_url" property="imgUrl"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 商家查询菜品列表 -->
+    <select id="selectByMerchantId" resultMap="DishMap">
+        SELECT * FROM dish
+        WHERE merchant_id = #{merchantId}
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据ID查询菜品 -->
+    <select id="selectById" parameterType="Long" resultMap="DishMap">
+        SELECT * FROM dish WHERE dish_id = #{dishId}
+    </select>
+
+    <!-- 新增菜品 -->
+    <insert id="insert" parameterType="com.xhermit.xorder.domain.po.DishPO">
+        INSERT INTO dish (
+            merchant_id, dish_name, category, price, stock, description, img_url, status, create_time, update_time
+        ) VALUES (
+                     #{merchantId}, #{dishName}, #{category}, #{price}, #{stock}, #{description}, #{imgUrl}, #{status}, NOW(), NOW()
+                 )
+    </insert>
+
+    <!-- 修改菜品信息 -->
+    <update id="update" parameterType="com.xhermit.xorder.domain.po.DishPO">
+        UPDATE dish
+        SET
+            dish_name = #{dishName},
+            category = #{category},
+            price = #{price},
+            description = #{description},
+            img_url = #{imgUrl},
+            update_time = NOW()
+        WHERE dish_id = #{dishId} AND merchant_id = #{merchantId}
+    </update>
+
+    <!-- 修改菜品状态 -->
+    <update id="updateStatus">
+        UPDATE dish
+        SET status = #{status}, update_time = NOW()
+        WHERE dish_id = #{dishId}
+    </update>
+
+    <!-- 修改菜品库存 -->
+    <update id="updateStock">
+        UPDATE dish
+        SET stock = #{stock}, update_time = NOW()
+        WHERE dish_id = #{dishId}
+    </update>
+
+    <!-- 删除菜品 -->
+    <delete id="deleteById" parameterType="Long">
+        DELETE FROM dish WHERE dish_id = #{dishId}
+    </delete>
+</mapper>

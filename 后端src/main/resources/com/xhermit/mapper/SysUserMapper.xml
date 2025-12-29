@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xhermit.xorder.mapper.SysUserMapper">
+    <!-- 通用结果映射 -->
+    <resultMap id="SysUserMap" type="com.xhermit.xorder.domain.po.SysUserPO">
+        <id column="user_id" property="userId"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="role" property="role"/>
+        <result column="phone" property="phone"/>
+        <result column="real_name" property="realName"/>
+        <result column="address" property="address"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 根据用户名查询 -->
+    <select id="selectByUsername" parameterType="String" resultMap="SysUserMap">
+        SELECT * FROM sys_user WHERE username = #{username} AND status = 1
+    </select>
+
+    <!-- 根据ID查询 -->
+    <select id="selectById" parameterType="Long" resultMap="SysUserMap">
+        SELECT * FROM sys_user WHERE user_id = #{userId}
+    </select>
+
+    <!-- 新增用户 -->
+    <insert id="insert" parameterType="com.xhermit.xorder.domain.po.SysUserPO" useGeneratedKeys="true" keyProperty="userId">
+        INSERT INTO sys_user (
+            username, password, role, phone, real_name, address, status, create_time, update_time
+        ) VALUES (
+                     #{username}, #{password}, #{role}, #{phone}, #{realName}, #{address}, #{status}, NOW(), NOW()
+                 )
+    </insert>
+
+    <!-- 修改用户信息 -->
+    <update id="update" parameterType="com.xhermit.xorder.domain.po.SysUserPO">
+        UPDATE sys_user
+        SET
+            phone = #{phone},
+            real_name = #{realName},
+            address = #{address},
+            update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 修改用户状态 -->
+    <update id="updateStatus">
+        UPDATE sys_user
+        SET status = #{status}, update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+</mapper>

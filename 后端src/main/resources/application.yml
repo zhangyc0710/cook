@@ -1,0 +1,51 @@
+# Spring 数据源配置
+spring:
+  datasource:
+    # MySQL 连接 URL（替换为你的数据库名、端口，Xorder为数据库名，需提前创建）
+    url: jdbc:mysql://localhost:3306/xorder?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    # MySQL 用户名（默认root，替换为你的实际用户名）
+    username: root
+    # MySQL 密码（替换为你的实际密码）
+    password: MYSQL20041002x.
+    # MySQL 驱动类（Spring Boot 3.x 必须用 com.mysql.cj.jdbc.Driver）
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  # Spring Security配置（关闭默认认证，由Token拦截器接管）
+  security:
+    basic:
+      enabled: false
+
+# MyBatis 配置（可选，但建议添加，避免后续mapper扫描问题）
+mybatis:
+  # 扫描mapper接口所在包（替换为你的mapper实际包路径）
+  mapper-locations: classpath:com/xhermit/mapper/**/*.xml
+  type-aliases-package: com.xhermit.xorder.domain.po # POJO别名包
+  configuration:
+    map-underscore-to-camel-case: true # 开启驼峰命名转换（如user_name → userName）
+
+# 日志配置（可选，方便调试SQL）
+logging:
+  level:
+    com.xhermit.xorder.mapper: debug # 打印mapper执行的SQL
+
+# JWT配置
+jwt:
+  # 密钥（生产环境建议使用32位以上随机字符串，可通过JwtUtil.generateKey()生成）
+  secret: xorder-2025-secret-key-256bit-abcdefghijklmnopqrstuvwxyz
+  # Token过期时间（毫秒），此处为2小时
+  expiration: 7200000
+# Knife4j配置
+knife4j:
+  enable: true
+  openapi:
+    title: Xorder点餐系统API文档
+    version: v1.0
+    description: 餐饮点餐系统后端接口文档
+  # 开启泛型解析支持
+  setting:
+    enable-generic-model: true
+    enable-swagger-models: true
+    enable-api-model-name-suffix: true
+    enable-field-description: true
+    enable-model-example: true
+
+

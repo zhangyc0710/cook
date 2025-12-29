@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xhermit.xorder.mapper.OrderItemMapper">
+    <resultMap id="OrderItemMap" type="com.xhermit.xorder.domain.po.OrderItemPO">
+        <id column="order_item_id" property="orderItemId"/>
+        <result column="order_id" property="orderId"/>
+        <result column="dish_id" property="dishId"/>
+        <result column="dish_name" property="dishName"/>
+        <result column="dish_price" property="dishPrice"/>
+        <result column="quantity" property="quantity"/>
+        <result column="sub_amount" property="subAmount"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 根据订单ID查订单项 -->
+    <select id="selectByOrderId" parameterType="Long" resultMap="OrderItemMap">
+        SELECT * FROM order_item WHERE order_id = #{orderId}
+    </select>
+
+    <!-- 批量新增订单项 -->
+    <insert id="batchInsert">
+        INSERT INTO order_item (
+        order_id, dish_id, dish_name, dish_price, quantity, sub_amount, create_time
+        ) VALUES
+        <foreach collection="orderItems" item="item" separator=",">
+            (
+            #{item.orderId}, #{item.dishId}, #{item.dishName},
+            #{item.dishPrice}, #{item.quantity}, #{item.subAmount}, NOW()
+            )
+        </foreach>
+    </insert>
+</mapper>

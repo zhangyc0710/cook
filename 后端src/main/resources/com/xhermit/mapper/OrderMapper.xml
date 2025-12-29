@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xhermit.xorder.mapper.OrderMapper">
+    <resultMap id="OrderMap" type="com.xhermit.xorder.domain.po.OrderPO">
+        <id column="order_id" property="orderId"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="pay_status" property="payStatus"/>
+        <result column="order_status" property="orderStatus"/>
+        <result column="receiver_name" property="receiverName"/>
+        <result column="receiver_phone" property="receiverPhone"/>
+        <result column="receiver_address" property="receiverAddress"/>
+        <result column="remark" property="remark"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="receive_time" property="receiveTime"/>
+        <result column="delivery_time" property="deliveryTime"/>
+        <result column="finish_time" property="finishTime"/>
+        <result column="cancel_time" property="cancelTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 用户查询订单列表 -->
+    <select id="selectByUserId" resultMap="OrderMap">
+        SELECT * FROM `order`
+        WHERE user_id = #{userId}
+        <if test="orderStatus != null">
+            AND order_status = #{orderStatus}
+        </if>
+        <if test="startDate != null">
+            AND create_time &gt;= #{startDate}  <!-- 修复：> 转义为 &gt; -->
+        </if>
+        <if test="endDate != null">
+            AND create_time &lt;= #{endDate}    <!-- 修复：< 转义为 &lt; -->
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据ID查订单 -->
+    <select id="selectById" parameterType="Long" resultMap="OrderMap">
+        SELECT * FROM `order` WHERE order_id = #{orderId}
+    </select>
+
+    <!-- 根据订单编号查 -->
+    <select id="selectByOrderNo" parameterType="String" resultMap="OrderMap">
+        SELECT * FROM `order` WHERE order_no = #{orderNo}
+    </select>
+
+    <!-- 新增订单 -->
+    <insert id="insert" parameterType="com.xhermit.xorder.domain.po.OrderPO" useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO `order` (
+            order_no, user_id, total_amount, pay_status, order_status,
+            receiver_name, receiver_phone, receiver_address, remark,
+            create_time, update_time
+        ) VALUES (
+                     #{orderNo}, #{userId}, #{totalAmount}, #{payStatus}, #{orderStatus},
+                     #{receiverName}, #{receiverPhone}, #{receiverAddress}, #{remark},
+                     NOW(), NOW()
+                 )
+    </insert>
+
+    <!-- 修改订单状态 -->
+    <update id="updateOrderStatus">
+        UPDATE `order`
+        SET
+        order_status = #{orderStatus}
+        <choose>
+            <when test="orderStatus == 1">, receive_time = NOW()</when>
+            <when test="orderStatus == 2">, delivery_time = NOW()</when>
+            <when test="orderStatus == 3">, finish_time = NOW()</when>
+            <when test="orderStatus == 4">, cancel_time = NOW()</when>
+        </choose>
+        , update_time = NOW()
+        WHERE order_id = #{orderId}
+    </update>
+
+    <!-- 修改支付状态 -->
+    <update id="updatePayStatus">
+        UPDATE `order`
+        SET
+        pay_status = #{payStatus}
+        <if test="payStatus == 1">, pay_time = NOW()</if>
+        , update_time = NOW()
+        WHERE order_id = #{orderId}
+    </update>
+</mapper>
